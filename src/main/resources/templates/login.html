@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banca Electrónica - Banco AFV</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .main-container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Left Side - Information */
+        .info-section {
+            flex: 1;
+            background: linear-gradient(135deg, #1a365d 0%, #2c5282 50%, #3182ce 100%);
+            color: white;
+            padding: 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .info-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 15s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.2); opacity: 0.3; }
+        }
+
+        .logo-section {
+            z-index: 2;
+        }
+
+        .logo-box {
+            background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.05) 100%);
+            padding: 20px 40px;
+            border-radius: 15px;
+            display: inline-block;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,255,255,0.3);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        .logo-text {
+            font-size: 36px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            margin: 0;
+        }
+
+        .tagline {
+            font-size: 14px;
+            margin-top: 10px;
+            opacity: 0.9;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        .info-content {
+            z-index: 2;
+            max-width: 600px;
+        }
+
+        .info-content h2 {
+            font-size: 42px;
+            font-weight: 700;
+            margin-bottom: 25px;
+            line-height: 1.2;
+        }
+
+        .info-content p {
+            font-size: 18px;
+            line-height: 1.8;
+            opacity: 0.95;
+            margin-bottom: 40px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            margin-top: 40px;
+        }
+
+        .feature-item {
+            background: rgba(255,255,255,0.1);
+            padding: 25px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: all 0.3s ease;
+        }
+
+        .feature-item:hover {
+            background: rgba(255,255,255,0.15);
+            transform: translateY(-5px);
+        }
+
+        .feature-item i {
+            font-size: 32px;
+            margin-bottom: 15px;
+            color: #90cdf4;
+        }
+
+        .feature-item h4 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .feature-item p {
+            font-size: 13px;
+            opacity: 0.8;
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        /* Right Side - Login */
+        .login-section {
+            flex: 0 0 500px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: -5px 0 30px rgba(0,0,0,0.1);
+            padding: 40px;
+            overflow-y: auto;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .login-header h3 {
+            color: #1a365d;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .login-header .subtitle {
+            color: #4a5568;
+            font-size: 14px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .welcome-message {
+            background: linear-gradient(135deg, #e8f4f8 0%, #f0f9ff 100%);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border-left: 4px solid #3182ce;
+        }
+
+        .welcome-message p {
+            color: #2d3748;
+            font-size: 13px;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .form-label {
+            color: #2d3748;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .form-control {
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 14px 16px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: #3182ce;
+            box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.1);
+        }
+
+        .btn-login {
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            border: none;
+            color: white;
+            padding: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 10px;
+            width: 100%;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(46, 204, 113, 0.3);
+            margin-top: 10px;
+        }
+
+        .btn-login:hover {
+            background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(46, 204, 113, 0.4);
+        }
+
+        .alert-custom {
+            background-color: #fff5f5;
+            border-left: 4px solid #fc8181;
+            color: #c53030;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 13px;
+        }
+
+        .forgot-password {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .forgot-password a {
+            color: #3182ce;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .forgot-password a:hover {
+            text-decoration: underline;
+        }
+
+        .quick-links {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 35px;
+            padding-top: 30px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .quick-link-item {
+            text-align: center;
+            color: #4a5568;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+
+        .quick-link-item:hover {
+            color: #2c5282;
+            transform: translateY(-3px);
+        }
+
+        .quick-link-item i {
+            font-size: 28px;
+            color: #3182ce;
+            margin-bottom: 8px;
+        }
+
+        .quick-link-item span {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .activate-link {
+            text-align: center;
+            margin-top: 25px;
+            padding: 15px;
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-radius: 10px;
+        }
+
+        .activate-link a {
+            color: #1a365d;
+            font-weight: 600;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .activate-link a:hover {
+            text-decoration: underline;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .main-container {
+                flex-direction: column;
+            }
+
+            .info-section {
+                flex: 0 0 auto;
+                min-height: 40vh;
+                padding: 40px 30px;
+            }
+
+            .login-section {
+                flex: 1;
+                padding: 30px 20px;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .info-content h2 {
+                font-size: 32px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .login-section {
+                flex: 0 0 auto;
+            }
+
+            .features-grid {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="main-container">
+    <!-- Left Side - Information Section -->
+    <div class="info-section">
+        <div class="logo-section">
+            <div class="logo-box">
+                <h1 class="logo-text">BANCO AFV</h1>
+                <p class="tagline">Excelencia en Servicios Financieros</p>
+            </div>
+        </div>
+
+        <div class="info-content">
+            <h2>Bienvenido a tu<br>Banca Electrónica</h2>
+            <p>Gestiona tus finanzas de forma segura, rápida y eficiente. Accede a todos nuestros servicios bancarios desde cualquier lugar y en cualquier momento.</p>
+
+            <div class="features-grid">
+                <div class="feature-item">
+                    <i class="fas fa-shield-alt"></i>
+                    <h4>Seguridad Avanzada</h4>
+                    <p>Sistema de encriptación de última generación para proteger tu información</p>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-clock"></i>
+                    <h4>Disponible 24/7</h4>
+                    <p>Accede a tu cuenta bancaria las 24 horas del día, los 7 días de la semana</p>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-mobile-alt"></i>
+                    <h4>Multi-dispositivo</h4>
+                    <p>Utiliza nuestra plataforma desde cualquier dispositivo de forma segura</p>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-money-bill-transfer"></i>
+                    <h4>Transacciones Rápidas</h4>
+                    <p>Realiza transferencias, pagos y consultas de forma instantánea</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Side - Login Section -->
+    <div class="login-section">
+        <div class="login-container">
+            <div class="login-header">
+                <h3>Iniciar Sesión</h3>
+                <p class="subtitle">Banca Electrónica</p>
+            </div>
+
+            <div class="welcome-message">
+                <p>Trabajamos de forma continua para garantizar la seguridad de nuestros clientes. Hemos implementado un nuevo sistema de seguridad para proteger tu información.</p>
+            </div>
+
+            <!-- Login Form -->
+            <form method="post" action="/login">
+                
+                <!-- Error Message -->
+                <div class="alert-custom" th:if="${error}" th:text="${error}"></div>
+
+                <div class="mb-3">
+                    <label class="form-label">Usuario</label>
+                    <input type="text" name="usuario" class="form-control" placeholder="Ingrese su usuario" required>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">Contraseña</label>
+                    <input type="password" name="contrasena" class="form-control" placeholder="Ingrese su contraseña" required>
+                </div>
+
+                <button type="submit" class="btn-login">
+                    <i class="fas fa-sign-in-alt me-2"></i>Ingresar
+                </button>
+
+                <div class="forgot-password">
+                    <a href="#">¿Olvidó su usuario o contraseña?</a>
+                </div>
+            </form>
+
+            <!-- Quick Links -->
+            <div class="quick-links">
+                <a href="#" class="quick-link-item">
+                    <i class="fas fa-question-circle"></i>
+                    <span>Ayuda</span>
+                </a>
+                <a href="#" class="quick-link-item">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>Seguridad</span>
+                </a>
+                <a href="#" class="quick-link-item">
+                    <i class="fas fa-phone-alt"></i>
+                    <span>Contacto</span>
+                </a>
+            </div>
+
+            <!-- Activate Link -->
+            <div class="activate-link">
+                <a href="#"><i class="fas fa-user-plus me-2"></i>Activar Banca Electrónica</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

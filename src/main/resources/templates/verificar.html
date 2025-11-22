@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verificación de Seguridad - Banco AFV</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header-bar {
+            background: linear-gradient(to right, #1a365d, #2c5282);
+            padding: 20px 40px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+            flex-shrink: 0;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-box {
+            background: linear-gradient(135deg, #3182ce 0%, #2b6cb0 100%);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 20px;
+            letter-spacing: 2px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .tagline {
+            color: #90cdf4;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .main-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Left Side - Form */
+        .form-section {
+            flex: 0 0 550px;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .form-header {
+            background: linear-gradient(135deg, #1a365d 0%, #2c5282 100%);
+            color: white;
+            padding: 25px 40px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .form-header h3 {
+            font-size: 20px;
+            font-weight: 600;
+            margin: 0;
+            letter-spacing: 1px;
+        }
+
+        .form-content {
+            padding: 40px;
+            flex: 1;
+        }
+
+        .welcome-section {
+            margin-bottom: 30px;
+            padding-bottom: 25px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .welcome-text {
+            color: #4a5568;
+            font-size: 14px;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .user-name {
+            color: #1a365d;
+            font-size: 22px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .instruction-box {
+            background: linear-gradient(135deg, #e8f4f8 0%, #f0f9ff 100%);
+            padding: 20px;
+            border-left: 4px solid #3182ce;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .instruction-box p {
+            color: #2d3748;
+            font-size: 13px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        .security-question-section {
+            margin-bottom: 25px;
+        }
+
+        .section-label {
+            color: #2d3748;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .question-box {
+            background: #f7fafc;
+            border: 2px solid #3182ce;
+            padding: 18px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .question-text {
+            color: #1a365d;
+            font-size: 14px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .form-label {
+            color: #2d3748;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .form-control {
+            border: 2px solid #cbd5e0;
+            border-radius: 10px;
+            padding: 14px 16px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: #3182ce;
+            box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.1);
+        }
+
+        .alert-custom {
+            background-color: #fff5f5;
+            border-left: 4px solid #fc8181;
+            color: #c53030;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 13px;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            border: none;
+            color: white;
+            padding: 16px;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: 10px;
+            width: 100%;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(46, 204, 113, 0.3);
+            margin-top: 25px;
+        }
+
+        .btn-submit:hover {
+            background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(46, 204, 113, 0.4);
+        }
+
+        /* Right Side - Icon Selection */
+        .icon-section {
+            flex: 1;
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            display: flex;
+            flex-direction: column;
+            padding: 40px;
+            overflow-y: auto;
+        }
+
+        .icon-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .icon-header h4 {
+            color: #1a365d;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .icon-header p {
+            color: #4a5568;
+            font-size: 13px;
+            line-height: 1.6;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .icons-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 25px;
+            max-width: 800px;
+            margin: 0 auto;
+            justify-items: center;
+        }
+
+        .icon-item {
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .icon-item input[type="radio"] {
+            display: none;
+        }
+
+        .icon-wrapper {
+            width: 100px;
+            height: 100px;
+            border: 3px solid #cbd5e0;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            transition: all 0.3s ease;
+            padding: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .icon-item:hover .icon-wrapper {
+            border-color: #3182ce;
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 8px 20px rgba(49, 130, 206, 0.25);
+        }
+
+        .icon-item input[type="radio"]:checked + .icon-wrapper {
+            border-color: #2ecc71;
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+            box-shadow: 0 8px 25px rgba(46, 204, 113, 0.35);
+            transform: translateY(-5px) scale(1.08);
+        }
+
+        .icon-wrapper i {
+            font-size: 45px;
+        }
+
+        .icon-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #4a5568;
+            margin-top: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .icon-item input[type="radio"]:checked ~ .icon-label {
+            color: #2ecc71;
+            font-weight: 700;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .icons-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .main-container {
+                flex-direction: column;
+            }
+
+            .form-section {
+                flex: 0 0 auto;
+                max-height: 50vh;
+            }
+
+            .icon-section {
+                flex: 1;
+                padding: 30px 20px;
+            }
+
+            .icons-grid {
+                grid-template-columns: repeat(5, 1fr);
+                gap: 15px;
+            }
+
+            .icon-wrapper {
+                width: 70px;
+                height: 70px;
+            }
+
+            .icon-wrapper i {
+                font-size: 32px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .icons-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .form-content {
+                padding: 25px 20px;
+            }
+
+            .icon-section {
+                padding: 20px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <div class="header-bar">
+        <div class="logo-container">
+            <div class="logo-box">BANCO AFV</div>
+            <div>
+                <p class="tagline" style="margin: 0;">Excelencia en Servicios Financieros</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Left Side - Form Section -->
+        <div class="form-section">
+            <div class="form-header">
+                <h3><i class="fas fa-shield-alt me-2"></i>ACCESO BANCA ELECTRÓNICA</h3>
+            </div>
+
+            <div class="form-content">
+                <div class="welcome-section">
+                    <p class="welcome-text">Bienvenido</p>
+                    <h2 class="user-name" th:text="${nombreUsuario} ?: 'USUARIO'">USUARIO</h2>
+                </div>
+
+                <div class="instruction-box">
+                    <p><strong>Instrucciones:</strong> Por favor responda la siguiente pregunta de seguridad y seleccione la imagen correcta para continuar con el proceso de autenticación.</p>
+                </div>
+
+                <form method="post" action="/verificar">
+                    
+                    <!-- Error Message -->
+                    <div class="alert-custom" th:if="${error}" th:text="${error}"></div>
+
+                    <!-- Security Question -->
+                    <div class="security-question-section">
+                        <div class="section-label">Pregunta de seguridad:</div>
+                        <div class="question-box">
+                            <p class="question-text" th:text="${pregunta} ?: 'Pregunta de seguridad'">
+                                Pregunta de seguridad
+                            </p>
+                        </div>
+
+                        <!-- Answer Input -->
+                        <div>
+                            <label class="form-label">Respuesta:</label>
+                            <input type="text" name="respuesta" class="form-control" placeholder="Ingrese su respuesta aquí" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-submit">
+                        <i class="fas fa-check-circle me-2"></i>Verificar e Ingresar
+                    </button>
+
+                </form>
+            </div>
+        </div>
+
+        <!-- Right Side - Icon Selection -->
+        <div class="icon-section">
+            <div class="icon-header">
+                <h4>Seleccione su imagen de seguridad</h4>
+                <p>Por favor seleccione la imagen que configuró durante el proceso de registro. Esta es una medida de seguridad adicional para proteger su cuenta.</p>
+            </div>
+
+            <div class="icons-grid">
+                <!-- Iconos que coinciden con DataInitializer -->
+                <label class="icon-item">
+                    <input type="radio" name="iconoSeleccionado" value="faro" form="verificacion-form" required>
+                    <div class="icon-wrapper">
+                        <i class="fas fa-lightbulb" style="color: #f59e0b;"></i>
+                    </div>
+                    <div class="icon-label">Faro</div>
+                </label>
+
+                <label class="icon-item">
+                    <input type="radio" name="iconoSeleccionado" value="estrella" form="verificacion-form" required>
+                    <div class="icon-wrapper">
+                        <i class="fas fa-star" style="color: #eab308;"></i>
+                    </div>
+                    <div class="icon-label">Estrella</div>
+                </label>
+
+                <label class="icon-item">
+                    <input type="radio" name="iconoSeleccionado" value="sol" form="verificacion-form" required>
+                    <div class="icon-wrapper">
+                        <i class="fas fa-sun" style="color: #f97316;"></i>
+                    </div>
+                    <div class="icon-label">Sol</div>
+                </label>
+
+                <label class="icon-item">
+                    <input type="radio" name="iconoSeleccionado" value="luna" form="verificacion-form" required>
+                    <div class="icon-wrapper">
+                        <i class="fas fa-moon" style="color: #6366f1;"></i>
+                    </div>
+                    <div class="icon-label">Luna</div>
+                </label>
+
+                <label class="icon-item">
+                    <input type="radio" name="iconoSeleccionado" value="corazon" form="verificacion-form" required>
+                    <div class="icon-wrapper">
+                        <i class="fas fa-heart" style="color: #ef4444;"></i>
+                    </div>
+                    <div class="icon-label">Corazón</div>
+                </label>
+
+                <label class="icon-item">
+                    <input type="radio" name="iconoSeleccionado" value="llave" form="verificacion-form" required>
+                    <div class="icon-wrapper">
+                        <i class="fas fa-key" style="color: #eab308;"></i>
+                    </div>
+                    <div class="icon-label">Llave</div>
+                </label>
+
+                <label class="icon-item">
+                    <input type="radio" name="iconoSeleccionado" value="arbol" form="verificacion-form" required>
+                    <div class="icon-wrapper">
+                        <i class="fas fa-tree" style="color: #10b981;"></i>
+                    </div>
+                    <div class="icon-label">Árbol</div>
+                </label>
+
+                <label class="icon-item">
+                    <input type="radio" name="iconoSeleccionado" value="casa" form="verificacion-form" required>
+                    <div class="icon-wrapper">
+                        <i class="fas fa-home" style="color: #3b82f6;"></i>
+                    </div>
+                    <div class="icon-label">Casa</div>
+                </label>
+
+                <label class="icon-item">
+                    <input type="radio" name="iconoSeleccionado" value="avion" form="verificacion-form" required>
+                    <div class="icon-wrapper">
+                        <i class="fas fa-plane" style="color: #06b6d4;"></i>
+                    </div>
+                    <div class="icon-label">Avión</div>
+                </label>
+
+                <label class="icon-item">
+                    <input type="radio" name="iconoSeleccionado" value="mariposa" form="verificacion-form" required>
+                    <div class="icon-wrapper">
+                        <i class="fas fa-butterfly" style="color: #ec4899;"></i>
+                    </div>
+                    <div class="icon-label">Mariposa</div>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Sincronizar radio buttons con el formulario
+        document.querySelectorAll('input[name="iconoSeleccionado"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                const form = document.querySelector('form');
+                const existingInput = form.querySelector('input[name="iconoSeleccionado"]');
+                if (existingInput) {
+                    existingInput.remove();
+                }
+                const hiddenInput = document.createElement('input');
+                hiddenInput.type = 'hidden';
+                hiddenInput.name = 'iconoSeleccionado';
+                hiddenInput.value = this.value;
+                form.appendChild(hiddenInput);
+            });
+        });
+    </script>
+</body>
+</html>
